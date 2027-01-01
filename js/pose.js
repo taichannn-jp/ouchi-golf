@@ -28,6 +28,7 @@ export class PoseCam {
     this.video.srcObject = this.stream;
     await this.video.play();
     await this.load();
+    await this.choose();
     this.running = true;
     this.schedule();
   }
@@ -46,6 +47,44 @@ export class PoseCam {
       console.warn('GPUで読めないためCPUに切り替えます', e);
       this.delegate = 'CPU';
       this.landmarker = await make('CPU');
+    }
+  }
+
+  // 1コマを読むのにかかる時間(ms)。最初の2回は準備で遅いので数えない
+  async measure(landmarker, n = 5) {
+    let total = 0;
+    for (let i = 0; i < n + 2; i++) {
+      const t0 = performance.now();
+      this.lastTs = Math.max(this.lastTs + 1, t0);
+      landmarker.detectForVideo(this.video, this.lastTs);
+      if (i >= 2) total += performance.now() - t0;
+      // GPUが極端に遅い端末では、途中でも打ち切る
+      if (i >= 2 && total > 1500) return total / (i - 1);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    return total / n;
+  }
+
+  // 端末によってはGPUの方がずっと遅いので、遅い時はCPUと比べて速い方を使う
+  async choose() {
+    if (this.chosen || this.delegate === 'CPU') return;
+    this.chosen = true;
+    try {
+      const gpu = await this.measure(this.landmarker);
+      if (gpu < 40) return;
+      const first = this.landmarker;
+      this.landmarker = null;
+      this.delegate = 'CPU';
+      await this.load();
+      const cpu = await this.measure(this.landmarker);
+      if (cpu < gpu) first.close();
+      else {
+        this.landmarker.close();
+        this.landmarker = first;
+        this.delegate = 'GPU';
+      }
+    } catch (e) {
+      console.warn('速さを比べられませんでした', e);
     }
   }
 
