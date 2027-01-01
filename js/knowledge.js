@@ -44,7 +44,7 @@ export const RULES = [
   },
   {
     id: 'tempoFast', view: 'any', source: TEMPO,
-    test: (f) => f.tempo < 2,
+    test: (f) => f.tempo < 1.8,
     title: '切り返しが早いです',
     tip: '「いーち、にー」で上げて「さん」で下ろすつもりで振りましょう。',
     why: '上げる時間と下ろす時間の比は3対1が目安と言われます。',

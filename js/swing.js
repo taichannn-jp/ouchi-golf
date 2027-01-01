@@ -60,6 +60,7 @@ export class SwingDetector {
     this.win = [];
     this.frames = [];
     this.recent = [];
+    this.hist = [];
     this.base = null;
     this.lastT = -Infinity;
     this.lostAt = null;
@@ -98,6 +99,10 @@ export class SwingDetector {
     if (this.recent.length > 3) this.recent.shift();
     f.raw = f.hands;
     if (this.state === 'wait' || this.state === 'ready' || this.state === 'search') f.hands = { x: median(this.recent.map((h) => h.x)), y: median(this.recent.map((h) => h.y)) };
+
+    // 上げ始めをさかのぼって探すため、直近3秒を残す
+    this.hist.push(f);
+    while (f.t - this.hist[0].t > 3000) this.hist.shift();
 
     const before = this.state;
     if (this.state === 'search') this._to('wait');
@@ -251,14 +256,14 @@ export class SwingDetector {
 
   // 上げ始め: 頂点から時間をさかのぼり、手が低い位置で最後に止まっていた時刻
   _takeawayStart(top) {
-    const b = this.base, T = b.torso, fs = this.frames;
+    const b = this.base, T = b.torso, fs = this.hist;
     for (let i = fs.length - 1; i >= 0; i--) {
       const w = fs[i];
       if (w.t >= top.t || (b.hands.y - w.hands.y) / T > this.maxH * 0.35) continue;
       let j = i;
-      while (j > 0 && w.t - fs[j].t < 130) j--;
-      if (w.t - fs[j].t < 130) break;
-      if (fs.slice(j, i).every((q) => dist(q.hands, w.hands) / T < 0.1)) return w.t;
+      while (j > 0 && w.t - fs[j].t < 200) j--;
+      if (w.t - fs[j].t < 200) break;
+      if (fs.slice(j, i).every((q) => dist(q.hands, w.hands) / T < 0.06)) return w.t;
     }
     return Math.max(this.startT, top.t - 1500);
   }
