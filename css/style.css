@@ -1,0 +1,111 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #0f1f16; color: #fff;
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; border-radius: 12px; background: rgba(255,255,255,.16); padding: .55em .9em; font-weight: 700; touch-action: manipulation; }
+button.on, button.primary { background: #ffd54a; color: #1d2a1e; }
+[hidden] { display: none !important; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#hud button, #hud a, .card { pointer-events: auto; }
+.card { background: rgba(10,24,16,.72); border-radius: 16px; padding: 12px 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; }
+.bar button { font-size: clamp(13px, 1.5vw, 19px); background: rgba(10,24,16,.72); }
+.bar button.on, .bar button.primary { background: #ffd54a; }
+#status { align-self: center; flex: 0 0 auto; text-align: center; font-weight: 800; font-size: clamp(17px, 3.2vw, 38px);
+  border-radius: 999px; padding: .3em 1em; background: rgba(10,24,16,.72); max-width: 100%; }
+#status.ready { background: #1fbf6b; }
+#status.swing { background: #ffd54a; color: #1d2a1e; }
+#middle { flex: 1 1 0; min-height: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; overflow: hidden; }
+#result { min-width: 190px; max-height: 100%; overflow: hidden; }
+#result .big { font-size: clamp(40px, min(8vw, 13vh), 110px); font-weight: 900; line-height: 1; }
+#result .big small { font-size: .3em; margin-left: .2em; }
+#result .name { font-size: clamp(16px, 2.4vw, 30px); font-weight: 800; color: #ffd54a; margin-top: 4px; }
+#result dl { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin-top: 8px; font-size: clamp(12px, 1.3vw, 17px); opacity: .92; }
+#result dd { text-align: right; font-weight: 700; }
+#result .note { font-size: 11px; opacity: .7; margin-top: 6px; }
+#side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; max-height: 100%; overflow: hidden; }
+#pair { text-align: center; max-width: 250px; font-size: 13px; line-height: 1.5; }
+#pair #qr { width: min(190px, 26vh); height: min(190px, 26vh); margin: 6px auto; background: #fff; border-radius: 8px; overflow: hidden; }
+#pair #qr svg { width: 100%; height: 100%; display: block; }
+#history { font-size: 13px; min-width: 150px; }
+#history li { list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+#bottom { display: flex; align-items: flex-end; gap: 8px; }
+#advice { flex: 1 1 0; min-width: 0; }
+#advice h2 { font-size: clamp(17px, 2.4vw, 32px); }
+#advice p { font-size: clamp(13px, 1.6vw, 21px); line-height: 1.45; margin-top: 4px; }
+#advice .why { font-size: clamp(11px, 1.1vw, 14px); opacity: .75; }
+#advice a { color: #9fd8ff; }
+.box { position: relative; width: clamp(92px, 16vw, 220px); height: clamp(130px, 22vw, 260px); max-height: 30vh; flex: 0 0 auto; padding: 0; overflow: hidden; }
+.box canvas, .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.box span { position: absolute; left: 8px; top: 5px; font-size: 11px; opacity: .85; z-index: 1; }
+video.mirror { transform: scaleX(-1); }
+
+.overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: safe center; justify-content: center; padding: 16px; background: rgba(6,16,10,.82); overflow: auto; }
+.sheet { width: min(560px, 100%); background: #173423; border-radius: 20px; padding: 22px; line-height: 1.6; }
+.sheet h1 { font-size: 26px; margin-bottom: 8px; }
+.sheet h2 { font-size: 20px; margin-bottom: 8px; }
+.sheet ul { margin: 8px 0 14px 1.2em; }
+.sheet label { display: block; margin: 12px 0 4px; font-size: 14px; opacity: .85; }
+.sheet input, .sheet select { width: 100%; padding: .55em; border-radius: 10px; border: 0; background: rgba(255,255,255,.14); }
+.sheet select option { color: #000; }
+.sheet .wide { width: 100%; margin-top: 12px; font-size: 20px; padding: .7em; display: block; text-align: center; text-decoration: none; border-radius: 12px; }
+a.wide { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+a.wide.primary { background: #ffd54a; color: #1d2a1e; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row output { text-align: center; font-size: 24px; font-weight: 800; }
+.small { font-size: 12.5px; opacity: .75; }
+.error { color: #ffb4a8; font-weight: 700; }
+
+/* スマホ側のカメラ画面 */
+#cam { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#overlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@media (max-width: 700px) {
+  #middle { flex-direction: column; }
+  #side { margin-left: 0; align-self: flex-end; min-height: 0; }
+  #history { display: none; }
+  #result { min-width: 0; padding: 8px 12px; }
+  #result dl, #result .note { display: none; }
+  #bottom { flex-wrap: wrap; justify-content: flex-end; }
+  #advice { flex-basis: 100%; }
+  .box { width: 30vw; height: 20vh; }
+}
+@media (max-height: 520px) {
+  #result dl, #result .note, #history, #advice .why { display: none; }
+  .box { width: 16vw; height: 30vh; }
+  #pair #qr { width: 30vh; height: 30vh; }
+  #pair p { display: none; }
+  .bar button { padding: .35em .6em; }
+}
+
+/* 低い画面や狭い画面では、接続のQRを小さくし、結果を出している間は引っ込める */
+#side { min-height: 0; }
+#pair { min-height: 0; }
+@media (max-height: 700px), (max-width: 700px) {
+  #middle:has(#result:not([hidden])) #pair { display: none; }
+  #pair { padding: 8px; max-width: 170px; }
+  #pair strong, #pair p { display: none; }
+  #pair #qr { width: 16vh; height: 16vh; margin: 0; }
+}
+@media (max-height: 520px) {
+  #hud { gap: 5px; }
+  #status { font-size: 15px; }
+  #advice { padding: 7px 12px; }
+  #advice h2 { font-size: 16px; }
+  #advice p { font-size: 12px; }
+  .box { height: 26vh; }
+  #pair #qr { width: 24vh; height: 24vh; }
+  #result { padding: 6px 12px; }
+  #result .big { font-size: 34px; }
+}
+
+/* 高さが足りない画面では、QRを出している間は記録の一覧を引っ込める */
+#pair { flex: 0 0 auto; }
+@media (max-height: 820px) {
+  #side:has(#pair:not([hidden])) #history { display: none; }
+}

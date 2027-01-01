@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>おうちゴルフ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <header class="bar">
+    <div class="group"><button id="playerBtn">設定</button></div>
+    <div class="group" id="clubs"></div>
+    <div class="group" id="modes"><button data-mode="practice">練習</button><button data-mode="pin">ピン勝負</button></div>
+    <div class="group"><button id="demoBtn">ためし打ち</button></div>
+  </header>
+  <div id="status">準備中</div>
+  <section id="middle">
+    <div class="card" id="result" hidden></div>
+    <div id="side">
+      <div class="card" id="pair" hidden>
+        <strong>スマホでQRを読むとカメラになります</strong>
+        <div id="qr"></div>
+        <p id="pairNote">番号 <b id="code"></b></p>
+      </div>
+      <ol class="card" id="history" hidden></ol>
+    </div>
+  </section>
+  <footer id="bottom">
+    <div class="card" id="advice"><h2>構えて、止まって、振る</h2><p>体の正面にカメラを置き、頭から足まで映してください。</p></div>
+    <div class="card box" id="replayBox" hidden><span>今の振り</span><canvas id="replay"></canvas></div>
+    <div class="card box" id="camBox" hidden><video id="video" muted playsinline></video><canvas id="camPose"></canvas></div>
+  </footer>
+</div>
+
+<div class="overlay" id="start">
+  <div class="sheet">
+    <h1>⛳ おうちゴルフ</h1>
+    <ul>
+      <li>本物の球は打たないでください</li>
+      <li>短い練習棒か、やわらかい棒を使ってください</li>
+      <li>振っても人や物に当たらないか確かめてください</li>
+    </ul>
+    <p class="error" id="startError" hidden></p>
+    <button class="primary wide" id="startBtn">はじめる</button>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="sheet">
+    <h2>打つ人と設定</h2>
+    <label for="who">打つ人</label>
+    <div class="row"><select id="who"></select><button id="addWho">人を増やす</button></div>
+    <label for="pname">名前</label>
+    <input id="pname" maxlength="12">
+    <label>利き手</label>
+    <div class="row" id="hands"><button data-hand="right">右打ち</button><button data-hand="left">左打ち</button></div>
+    <label>7番アイアンの普段の飛距離</label>
+    <div class="row"><button id="ydDown">−10</button><output id="yd"></output><button id="ydUp">＋10</button></div>
+    <label>カメラを置く向き</label>
+    <div class="row" id="views"><button data-view="face">体の正面</button><button data-view="behind">打つ方向の後ろ</button></div>
+    <label>読み上げ</label>
+    <div class="row" id="voices"><button data-voice="1">声あり</button><button data-voice="0">声なし</button></div>
+    <div id="camRow" hidden><label>カメラ</label><div class="row"><button id="flip">前と後ろを切り替える</button></div></div>
+    <label>速さの基準</label>
+    <div class="row"><button id="rebase">取り直す</button></div>
+    <p class="small">最初の3球の速さが「いつもの振り」になります。それより速ければ伸び、ゆるければ落ちます。</p>
+    <button class="primary wide" id="close">閉じる</button>
+  </div>
+</div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/screen.js"></script>
+</body>
+</html>

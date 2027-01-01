@@ -1,0 +1,5 @@
+node_modules/
+*.y4m
+*.ogv
+*.mp4
+.DS_Store
