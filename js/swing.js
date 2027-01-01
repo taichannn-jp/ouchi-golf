@@ -284,6 +284,8 @@ export class SwingDetector {
     const overTop = bb.length && bd.length ? (mean(bd.map((w) => w.hands.x)) - mean(bb.map((w) => w.hands.x))) / T : 0;
 
     return {
+      // 構えで肩が横幅いっぱいに見えれば正面、重なって細く見えれば後ろから撮っている
+      view: b.shW / T < 0.45 ? 'behind' : 'face',
       speed: this.peak,
       tempo: (top.t - startT) / Math.max(1, imp.t - top.t),
       backMs: Math.round(top.t - startT),

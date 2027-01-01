@@ -16,6 +16,7 @@ const $ = (s) => document.querySelector(s);
 const solo = new URLSearchParams(location.search).has('solo');
 const S = store.load();
 const me = () => store.current(S);
+const viewOf = (f) => (S.view === 'auto' ? f.view : S.view);
 const range = new Range($('#scene'));
 const replay = new Replay($('#replay'));
 const detector = new SwingDetector({ hand: me().hand });
@@ -83,12 +84,12 @@ function onFrame(frame, fromDemo = false) {
   guide(frame);
 }
 
-const shotOptions = () => ({ club: S.club, hand: me().hand, sevenYd: me().sevenYd, view: S.view, refSpeeds: me().refs });
+const shotOptions = (f) => ({ club: S.club, hand: me().hand, sevenYd: me().sevenYd, view: viewOf(f), refSpeeds: me().refs });
 
 function hit(features) {
   clearTimeout(resetTimer);
   range.reset();
-  shot = makeShot(features, shotOptions());
+  shot = makeShot(features, shotOptions(features));
   shot.landed = false;
   sound.impact(shot.power);
   $('#result').hidden = true;
@@ -100,7 +101,7 @@ function hit(features) {
 
 function finish(ev) {
   if (!shot) return;
-  const a = advise(ev.features, S.view, me().hand);
+  const a = advise(ev.features, viewOf(ev.features), me().hand);
   shot.advice = a;
   shot.features = ev.features;
   if (!demo) {
@@ -210,7 +211,7 @@ function runDemo() {
   buffer = [];
   holdUntil = 0;
   const frames = sampleSwing({
-    hand: me().hand, view: S.view, t0: 0, down: 220 + Math.random() * 100,
+    hand: me().hand, view: S.view === 'behind' ? 'behind' : 'face', t0: 0, down: 220 + Math.random() * 100,
     headShift: Math.random() < 0.25 ? 0.5 : 0, overTop: Math.random() < 0.25 ? 0.5 : 0,
   });
   const t0 = performance.now();

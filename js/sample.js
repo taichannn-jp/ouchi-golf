@@ -42,7 +42,7 @@ export function sampleSwing({
     const hands = { x: addr.x + hx * torso * m, y: addr.y + hy * torso };
     const p = Array.from({ length: 33 }, () => [0.5, 0.5, 0.9]);
     const put = (i, x, y) => (p[i] = [(x + noise()) / aspect, y + noise(), 0.95]);
-    const w = 0.4 * torso * turn;
+    const w = (view === 'behind' ? 0.12 : 0.4) * torso * turn;
     put(0, sh.x + head * torso * m, sh.y - torso * 0.45);
     put(11, sh.x + w * m, sh.y);
     put(12, sh.x - w * m, sh.y);

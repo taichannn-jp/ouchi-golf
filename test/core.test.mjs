@@ -92,3 +92,12 @@ test('当たる瞬間の手が下まで読めなくても検知する', () => {
     assert.equal(swings(run(frames)).length, 1, `${fps}コマ`);
   }
 });
+
+test('構えの肩の見え方で、カメラの向きを見分ける', () => {
+  for (const view of ['face', 'behind']) {
+    for (const hand of ['right', 'left']) {
+      const f = swings(run(sampleSwing({ view, hand }), { hand }))[0].features;
+      assert.equal(f.view, view, `${view} ${hand}`);
+    }
+  }
+});

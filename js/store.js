@@ -5,9 +5,10 @@ const newPlayer = (name) => ({ id: Math.random().toString(36).slice(2, 8), name,
 export function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch { /* 壊れていたら作り直す */ }
+  if (s && !s.v) Object.assign(s, { v: 2, view: 'auto' });
   if (!s?.players?.length) {
     const p = newPlayer('お父さん');
-    s = { players: [p], current: p.id, view: 'face', voice: true, club: 'i7', mode: 'practice' };
+    s = { v: 2, players: [p], current: p.id, view: 'auto', voice: true, club: 'i7', mode: 'practice' };
   }
   return s;
 }
